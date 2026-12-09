@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>內分泌系統與血糖恆定調節｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（4 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-4" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 4 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+
+      <!-- Custom Anatomical SVG Diagram of Human Endocrine Glands (①～⑥) -->
+      <div style="background:radial-gradient(circle at 50% 45%, rgba(20,44,68,0.85) 0%, rgba(10,15,28,0.95) 75%); border:1px solid rgba(45,212,191,0.35); border-radius:14px; padding:10px; margin:12px 0;">
+        <svg viewBox="0 0 820 310" style="width:100%; height:auto; display:block;" aria-label="人體六大內分泌腺體位置解剖圖">
+          <defs>
+            <linearGradient id="bodySil" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#334155" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#1e293b" stop-opacity="0.58"/>
+            </linearGradient>
+          </defs>
+          <!-- Left: Human Body Endocrine Map (centered x=260) -->
+          <text x="260" y="22" text-anchor="middle" fill="#99f6e4" font-size="14" font-weight="bold">🧍 人體六大內分泌腺體位置圖（請對照編號 ①～⑥ 填圖）</text>
+          <!-- Head & Torso Silhouette -->
+          <circle cx="260" cy="68" r="28" fill="url(#bodySil)" stroke="#64748b" stroke-width="2"/>
+          <path d="M 248,95 L 248,112 L 204,124 C 190,128 182,142 178,166 L 166,225 L 182,229 L 198,168 L 210,158 L 214,232 L 212,296 L 244,296 L 252,248 L 268,248 L 276,296 L 308,296 L 306,232 L 310,158 L 322,168 L 338,229 L 354,225 L 342,166 C 338,142 330,128 316,124 L 272,112 L 272,95 Z" fill="url(#bodySil)" stroke="#64748b" stroke-width="2"/>
+
+          <!-- ① Pituitary gland (大腦下方) -->
+          <ellipse cx="260" cy="60" rx="16" ry="11" fill="rgba(244,114,182,0.28)" stroke="#f472b6" stroke-width="1.2"/>
+          <circle cx="260" cy="72" r="5.5" fill="#f472b6" stroke="#fff" stroke-width="1.8"/>
+          <line x1="254" y1="72" x2="152" y2="56" stroke="#fbcfe8" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <rect x="66" y="42" width="84" height="26" rx="13" fill="#831843" stroke="#f472b6" stroke-width="1.8"/>
+          <text x="108" y="60" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">① 大腦下方</text>
+
+          <!-- ② Thyroid gland (蝴蝶形於喉部氣管兩側) -->
+          <path d="M 250,104 C 245,98 256,96 260,103 C 264,96 275,98 270,104 C 274,111 264,115 260,109 C 256,115 246,111 250,104 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+          <line x1="271" y1="106" x2="368" y2="90" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <rect x="368" y="76" width="96" height="26" rx="13" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="416" y="94" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">② 氣管兩側</text>
+
+          <!-- ④ Adrenal glands (兩側腎臟上方帽狀) -->
+          <ellipse cx="238" cy="186" rx="8" ry="12" fill="rgba(148,163,184,0.4)" stroke="#94a3b8" stroke-width="1.2"/>
+          <ellipse cx="282" cy="186" rx="8" ry="12" fill="rgba(148,163,184,0.4)" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M 230,175 Q 238,166 246,175 Z" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+          <path d="M 274,175 Q 282,166 290,175 Z" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+          <line x1="232" y1="173" x2="150" y2="162" stroke="#fde047" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <rect x="66" y="148" width="84" height="26" rx="13" fill="#713f12" stroke="#facc15" stroke-width="1.8"/>
+          <text x="108" y="166" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">④ 腎臟上方</text>
+
+          <!-- ⑤ Pancreatic Islets (橫向葉片狀胰臟＋散佈小點) -->
+          <path d="M 244,196 Q 266,188 286,198 Q 272,208 244,202 Z" fill="#4ade80" stroke="#bbf7d0" stroke-width="1.5"/>
+          <circle cx="256" cy="197" r="2" fill="#052e16"/><circle cx="266" cy="198" r="2" fill="#052e16"/><circle cx="275" cy="199" r="2" fill="#052e16"/>
+          <line x1="286" y1="198" x2="368" y2="196" stroke="#86efac" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <rect x="368" y="183" width="96" height="26" rx="13" fill="#14532d" stroke="#4ade80" stroke-width="1.8"/>
+          <text x="416" y="201" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">⑤ 胰臟內島</text>
+
+          <!-- ⑥ Gonads (骨盆腔／生殖腺) -->
+          <circle cx="246" cy="240" r="6" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.5"/>
+          <circle cx="274" cy="240" r="6" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.5"/>
+          <line x1="279" y1="242" x2="368" y2="254" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <rect x="368" y="241" width="110" height="26" rx="13" fill="#4c1d95" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="423" y="259" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">⑥ 骨盆／陰囊</text>
+
+          <!-- Right Inset Box: ③ Parathyroid Zoom (甲狀腺背面 4 顆放大) + ⑦⑧ Comparison -->
+          <rect x="510" y="34" width="286" height="142" rx="14" fill="rgba(15,23,42,0.88)" stroke="rgba(45,212,191,0.5)" stroke-width="1.8"/>
+          <text x="653" y="56" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="bold">🔍 放大圖：甲狀腺「背面」的 4 顆小腺體</text>
+          <!-- Posterior thyroid silhouette -->
+          <path d="M 622,82 C 602,68 638,68 653,94 C 668,68 704,68 684,82 C 702,118 672,148 653,124 C 634,148 604,118 622,82 Z" fill="rgba(56,189,248,0.32)" stroke="#38bdf8" stroke-width="2"/>
+          <!-- ③ 4 Parathyroid dots -->
+          <circle cx="628" cy="92" r="7" fill="#fb923c" stroke="#fff" stroke-width="2"/>
+          <circle cx="628" cy="122" r="7" fill="#fb923c" stroke="#fff" stroke-width="2"/>
+          <circle cx="678" cy="92" r="7" fill="#fb923c" stroke="#fff" stroke-width="2"/>
+          <circle cx="678" cy="122" r="7" fill="#fb923c" stroke="#fff" stroke-width="2"/>
+          <rect x="598" y="144" width="110" height="24" rx="12" fill="#9a3412" stroke="#fb923c" stroke-width="1.6"/>
+          <text x="653" y="160" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">③ 4顆(調血鈣)</text>
+
+          <!-- Right Bottom Box: ⑦ vs ⑧ Duct Comparison -->
+          <rect x="510" y="190" width="286" height="106" rx="14" fill="rgba(15,23,42,0.88)" stroke="rgba(148,163,184,0.4)" stroke-width="1.6"/>
+          <text x="653" y="212" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">⚖️ 系統分類對照（⑦ vs. ⑧）</text>
+          <text x="528" y="242" fill="#5eead4" font-size="12.5" font-weight="bold">⑦ 無導管 ➔ 激素直接入【血液】運輸</text>
+          <text x="528" y="272" fill="#7dd3fc" font-size="12.5" font-weight="bold">⑧ 有導管 ➔ 經【導管】排出（汗/唾腺）</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "ch4-2-endocrine-system", "grade": "國中自然科學第一冊（七上）", "chapter": "第 4 章 生物的協調作用｜4-2 內分泌系統", "title": "內分泌系統與血糖恆定調節", "subtitle": "科技輔助自主學習四學模式公開授課完整套件", "comic_theme": "荷爾蒙特攻隊：血糖危機大作戰", "teacher_placeholder": "____________", "class_placeholder": "七年 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/endocrine-lesson-hub/", "lab": "https://otterlin.github.io/endocrine-lab/"}, "learning_objectives": ["能辨識人體六大內分泌腺體（腦垂腺、甲狀腺、副甲狀腺、腎上腺、胰島、性腺）的位置與所分泌激素之主要功能，並區分無導管的內分泌腺與有導管的外分泌腺。", "能正確排列「降血糖（胰島素）、升血糖（升糖素）、緊急應變（腎上腺素）」與腦垂腺調控路徑，理解激素微量且由血液運輸的特性。", "能透過餐後五時段血糖波動數據分析與神經／內分泌比較，將恆定觀念遷移至糖尿病預防、含糖飲料攝取與規律作息等健康素養。"], "misconceptions": [{"myth": "激素分泌越多身體越強壯、長得越高越好？", "truth": "錯！激素只要「微量」即可發揮強大調節作用，分泌過多或過少都會導致疾病（如生長激素過多→巨人症、過少→侏儒症；甲狀腺素過多→甲狀腺亢進、心跳快且體重減輕）。"}, {"myth": "胰臟只負責消化，或胰液就是胰島素？", "truth": "錯！胰臟同時具有「外分泌（分泌胰液經導管進入小腸消化食物）」與「內分泌（胰島分泌胰島素與升糖素直接進入血液調節血糖）」雙重身分！"}, {"myth": "吃太甜血糖升高時，腎上腺素會出來幫忙降血糖？", "truth": "錯！人體「唯一」能直接降低血糖的激素是【胰島素】；而【升糖素】與【腎上腺素】兩者都是促進肝糖分解、使血糖「升高」的激素！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "荷爾蒙召集・血糖預測定標", "student_action": "閱讀漫畫任務單《荷爾蒙特攻隊》，回顧神經 vs. 內分泌差異，預測喝完珍珠奶茶後 3 小時內血糖曲線走向並設定本節自學目標。", "teacher_action": "以「緊張考前心跳加快＋喝完甜飲犯睏」生活情境導入，確認學生前備知識與自學定標。"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "五時段血糖波動探究與上傳", "student_action": "小組抽取情境卡（健康均衡餐／高糖手搖飲／劇烈運動組），將 5 個時段血糖數值（mg/dL）登錄至互動實驗室，分析平均、標準差與回穩幅度並上傳全班看板。", "teacher_action": "巡視各組引導判讀「哪個時段胰島素上場、哪個時段升糖素接手」，協助推論肝糖合成與分解方向。"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "調節路徑排序 × 8 格腺體填圖診斷", "student_action": "挑戰 4 關「激素調節路徑排序遊戲」（含無導管運輸陷阱題）與「8 格內分泌腺體填圖測驗」，檢視全班各題錯題人數，跨組討論破解高錯題。", "teacher_action": "大螢幕投影全班排序正確率與「各題錯題人數統計」，邀請答對組別分享區分甲狀腺／副甲狀腺與胰島素／升糖素的記憶口訣。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・健康飲食素養遷移", "student_action": "完成神經 vs. 內分泌系統對照表，分析「高糖飲料與糖尿病風險」素養題並撰寫學習單反思自評。", "teacher_action": "針對看板高錯題收斂核心概念（腦垂腺總指揮、唯一降血糖胰島素、無導管由血液運輸），總結日常健康習慣。"}], "observation_dimensions": [{"title": "維度一：自主定標自學", "desc": "學生能運用生活經驗預測餐後血糖變化，清楚設定本節學習任務目標。"}, {"title": "維度二：數據探究與共學", "desc": "小組分工明確，能透過五時段血糖數據推論胰島素與升糖素的拮抗協同作用。"}, {"title": "維度三：數位診斷與互學論證", "desc": "能運用路徑排序遊戲與填圖錯題人數看板，主動檢視迷思並以科學名詞互教說明。"}, {"title": "維度四：健康素養遷移反思", "desc": "能將內分泌恆定概念遷移至糖尿病預防、減糖飲食與規律作息並具體反思。"}], "discussion_prompts": ["學生在比較「神經系統 vs. 內分泌系統」與「外分泌腺 vs. 內分泌腺」時，展現出哪些具體理解或混淆證據？", "「五時段血糖波動登錄」與「8 格腺體填圖錯題人數看板」如何協助教師精準定位全班迷思（如副甲狀腺、腎上腺素升血糖）？", "面對「胰島素 vs. 升糖素」拮抗調節這個高難度抽象概念，漫畫特務任務與路徑排序遊戲提供了哪些有效鷹架？", "若未來結合 4-1 神經系統進行跨節統整評量，本單元的數位測驗與學習單可如何進一步延伸優化？"], "experiment": {"name": "餐後五時段血糖波動數據登錄（mg/dL）", "unit_label": "mg/dL", "instruction": "請依小組情境卡輸入 5 個時段（①空腹、②餐後30分、③餐後60分、④餐後120分、⑤餐後180分）之血糖濃度（mg/dL），觀察餐後峰值與胰島素拉回恆定基準的幅度！", "sample_values": [88, 142, 126, 102, 91], "trend_hint": "第 5 次接近第 1 次（差值小）代表血糖恆定調節良好！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 飯後降血糖", "title": "關卡 1 / 4｜🍚 剛吃完豐盛午餐：降血糖調節路徑（6 步）", "desc": "剛吃完便當與珍奶，澱粉消化吸收使血糖快速飆升！請排出人體「降低血糖」的正確 6 步內分泌調節路徑。", "trapNote": "", "answer": ["eat", "blood_in", "insulin", "transport", "liver_cell", "drop"], "cards": [{"id": "eat", "label": "🍚 進食吸收", "sub": "血液中葡萄糖濃度升高"}, {"id": "blood_in", "label": "🩸 流經胰臟", "sub": "胰島偵測到高血糖刺激"}, {"id": "insulin", "label": "🏝️ 分泌【胰島素】", "sub": "唯一能降血糖的激素"}, {"id": "transport", "label": "🚚 血液循環運輸", "sub": "無導管，由血漿運送"}, {"id": "liver_cell", "label": "🫀 肝臟與全身細胞", "sub": "目標器官接收訊號"}, {"id": "drop", "label": "📉 合成肝糖・消耗糖分", "sub": "血糖濃度下降回穩"}], "explain": "進食後血糖升高 → 胰島分泌【胰島素】→ 經血液送達肝臟與全身細胞 → 促進細胞利用葡萄糖並於肝臟／肌肉合成肝糖儲存，使血糖下降！"}, {"id": "Q2", "shortName": "Q2 飢餓升血糖", "title": "關卡 2 / 4｜🏃 忘記吃午餐又上體育課：升血糖路徑（6 步）", "desc": "肚子餓加上劇烈運動消耗大量葡萄糖，導致血糖偏低！請排出人體「拉高血糖」的正確 6 步調節路徑。", "trapNote": "", "answer": ["hungry", "blood_in", "glucagon", "transport", "liver", "rise"], "cards": [{"id": "hungry", "label": "🏃 飢餓／運動耗糖", "sub": "血液中葡萄糖濃度偏低"}, {"id": "blood_in", "label": "🩸 流經胰臟", "sub": "胰島偵測到低血糖刺激"}, {"id": "glucagon", "label": "🏝️ 分泌【升糖素】", "sub": "促進血糖回升之激素"}, {"id": "transport", "label": "🚚 血液循環運輸", "sub": "由血漿運送至目標器官"}, {"id": "liver", "label": "🫀 肝臟細胞", "sub": "儲存肝糖的倉庫"}, {"id": "rise", "label": "📈 分解肝糖為葡萄糖", "sub": "釋入血液使血糖回升"}], "explain": "飢餓低血糖時，胰島改分泌【升糖素】，經血液送至肝臟將儲存的肝糖分解成葡萄糖釋放回血液中，維持腦部與細胞能量供應！"}, {"id": "Q3", "shortName": "Q3 緊急腎上腺", "title": "關卡 3 / 4｜🦁 突然被野狗追趕：緊急應變爆發路徑（6 步）", "desc": "遇到突發危險需要瞬間爆發力「戰或逃（Fight or Flight）」！請排出腎上腺素緊急動員的 6 步路徑。", "trapNote": "💡 提示：這題同時結合了「神經快速通報」與「腎上腺素持續增能」喔！", "answer": ["danger", "nerve_sig", "adrenaline", "transport", "organs", "boost"], "cards": [{"id": "danger", "label": "🦁 遭遇突發危險", "sub": "緊張、恐懼或憤怒刺激"}, {"id": "nerve_sig", "label": "⚡ 神經快速通報", "sub": "大腦通知腎上腺啟動"}, {"id": "adrenaline", "label": "🔥 分泌【腎上腺素】", "sub": "緊急應變爆發激素"}, {"id": "transport", "label": "🚚 血液送往全身", "sub": "快速擴散至各處器官"}, {"id": "organs", "label": "❤️ 心臟・肌肉・肝臟", "sub": "同步啟動應變目標器官"}, {"id": "boost", "label": "🚀 心跳血壓血糖齊升", "sub": "增加肌肉能量與爆發力"}], "explain": "緊急時刻大腦透過神經刺激腎上腺分泌【腎上腺素】，使心跳加快、血壓上升、腸胃蠕動減慢，並加速肝糖分解讓血糖飆升，供應肌肉大量能量！"}, {"id": "Q4", "shortName": "Q4 無導管陷阱", "title": "關卡 4 / 4｜⚠️ 陷阱比較題：青春期長高調節（5 步＋1 干擾卡）", "desc": "進入青春期，內分泌總指揮官啟動身高抽高任務！請從 6 張牌庫中選出正確的 5 步排入空格。", "trapNote": "⚠️ 陷阱注意：牌庫共有 6 張牌，但內分泌腺沒有導管！請避開 1 張干擾卡，只放入正確的 5 張！", "answer": ["puberty", "pituitary", "gh", "blood_no_duct", "bone"], "cards": [{"id": "puberty", "label": "🌱 青春期發育訊號", "sub": "個體成長發育階段"}, {"id": "pituitary", "label": "👑 腦垂腺", "sub": "內分泌系統總指揮官"}, {"id": "gh", "label": "💉 分泌【生長激素】", "sub": "微量即可促進生長"}, {"id": "blood_no_duct", "label": "🩸 直接進入微血管", "sub": "無導管，靠血液循環運輸"}, {"id": "bone", "label": "🦴 骨骼與肌肉細胞", "sub": "加速分裂與個體長高"}, {"id": "duct_trap", "label": "🧪 經專屬導管直接排出", "sub": "外分泌腺路徑（干擾卡？）"}], "explain": "🔥 必考大陷阱：所有「內分泌腺」都沒有導管，激素一律直接進入微血管由血液循環運輸；「經專屬導管排出」是唾腺、汗腺、消化腺等【外分泌腺】的特徵！"}], "labeling_quiz": {"title": "人體內分泌系統（六大腺體 × 內外分泌分類）8 格填圖測驗", "left_panel_title": "圖一：頭頸部與系統分類（①～③ ＋ ⑦）", "right_panel_title": "圖二：胸腹骨盆腔腺體與對照（④～⑥ ＋ ⑧）", "class7_prompt": "【無導管、分泌物由血液運輸】之腺體稱為 ➔", "class8_prompt": "【有導管、分泌物經導管排出（如汗腺、唾腺）】稱為 ➔", "items": [{"idx": 0, "num": "①", "id": "pituitary", "label": "腦垂腺", "short": "①腦垂腺", "hint": "大腦下方・總指揮/生長激素", "group": "頭頸部腺體"}, {"idx": 1, "num": "②", "id": "thyroid", "label": "甲狀腺", "short": "②甲狀腺", "hint": "喉部氣管兩側・調節代謝", "group": "頭頸部腺體"}, {"idx": 2, "num": "③", "id": "parathyroid", "label": "副甲狀腺", "short": "③副甲狀腺", "hint": "甲狀腺背面4顆・調節血鈣", "group": "頭頸部腺體"}, {"idx": 3, "num": "④", "id": "adrenal", "label": "腎上腺", "short": "④腎上腺", "hint": "腎臟上方・緊急應變爆發", "group": "腹腔腺體"}, {"idx": 4, "num": "⑤", "id": "islets", "label": "胰島", "short": "⑤胰島", "hint": "散佈胰臟內・調節血糖", "group": "腹腔腺體"}, {"idx": 5, "num": "⑥", "id": "gonads", "label": "性腺（卵巢／睪丸）", "short": "⑥性腺", "hint": "骨盆腔／陰囊・第二性徵", "group": "生殖腺體"}, {"idx": 6, "num": "⑦", "id": "endocrine", "label": "內分泌腺", "short": "⑦內分泌腺", "hint": "無導管・血液運輸激素", "group": "腺體分類"}, {"idx": 7, "num": "⑧", "id": "exocrine", "label": "外分泌腺", "short": "⑧外分泌腺", "hint": "有導管・如唾腺汗腺胰液", "group": "腺體分類"}]}, "worksheet_missions": [{"badge": "MISSION 01｜自學定標", "title": "荷爾蒙特攻隊報到：神經 vs. 內分泌超級比一比", "comic_dialogue": "「警報！神經傳導像超高速光纖，那內分泌激素像什麼？快先完成情報比對並寫下你的血糖預測！」", "prompt": "1. 圈選正確特性：內分泌系統的作用速度較【 快 / 慢 】、持續時間較【 短 / 長 】、影響範圍較【 局部 / 廣泛 】，且激素由【 導管 / 血液 】運輸。\n2. 預測假說：喝完一杯全糖珍珠奶茶後，30 分鐘與 120 分鐘後的血糖會如何變化？體內哪個腺體會立刻出動？", "lines": 2, "answer_key": "1. 慢、長、廣泛、血液。\n2. 喝完 30 分鐘血糖會快速飆升，此時【胰島】會分泌【胰島素】促進細胞利用並合成肝糖，約 120 分鐘後血糖逐漸下降回穩。"}, {"badge": "MISSION 02｜共學實測", "title": "五時段血糖曲線解密與拮抗大作戰", "comic_dialogue": "「快把小組抽到的五個時段血糖數值輸入互動實驗室，找出血糖最高峰與回穩的幕後功臣！」", "prompt": "①空腹：_____　②餐後30分：_____　③餐後60分：_____　④餐後120分：_____　⑤餐後180分：_____（單位：mg/dL）\n1. 五時段平均血糖：________ mg/dL｜最高與最低落差：________ mg/dL。\n2. 當血糖從高峰降回正常值，是【 __________ 】促進肝糖【 合成 / 分解 】；若肚子太餓血糖過低，則由【 __________ 】促進肝糖【 合成 / 分解 】。", "lines": 2, "answer_key": "1. 依小組數據實算並上傳全班看板比對健康組 vs. 高糖組波動標準差。\n2. 降血糖：【胰島素】促進肝糖【合成】；升血糖：【升糖素】（或緊急時【腎上腺素】）促進肝糖【分解】成葡萄糖釋入血液。"}, {"badge": "MISSION 03｜互學診斷", "title": "六大內分泌腺體檔案與失調病例偵探", "comic_dialogue": "「特務診所來了好幾位神祕病患！快根據互動填圖結果，幫他們找出是哪一個內分泌腺體出問題！」", "prompt": "請配對下列症狀對應的腺體與失調情形（分泌過多或過少）：\n(A) 幼年時期身高比同齡矮小許多，但智力正常：腺體【 __________ 】，分泌【 過多 / 過少 】。\n(B) 容易緊張手抖、眼球微凸、食量變大卻越來越瘦：腺體【 __________ 】，分泌【 過多 / 過少 】。\n(C) 血液中鈣濃度失調導致肌肉容易抽搐痙攣：腺體【 __________ 】，分泌【 過多 / 過少 】。", "lines": 2, "answer_key": "(A) 腦垂腺（生長激素），分泌【過少】（侏儒症；若甲狀腺素幼年不足則會影響智力發育→呆小症）。\n(B) 甲狀腺（甲狀腺素），分泌【過多】（甲狀腺機能亢進）。\n(C) 副甲狀腺（副甲狀腺素），分泌【過少】（血鈣過低引發肌肉痙攣）。"}, {"badge": "MISSION 04｜素養遷移", "title": "終極魔王題：手搖飲危機與我的內分泌保養宣言", "comic_dialogue": "「如果長期每天喝兩杯全糖手搖飲又熬夜，胰島特務會過勞罷工嗎？寫出你的科學解析與健康行動！」", "prompt": "1. 糖尿病患者常出現「多吃、多喝、多尿」且尿液含糖，主要是因體內【 __________ 】分泌不足或細胞對其反應不佳，導致細胞無法順利吸收利用葡萄糖。\n2. 我給自己的一週「守護內分泌與血糖恆定」具體行動目標：", "lines": 2, "answer_key": "1. 【胰島素】。\n2. 學生能具體提出減糖／無糖飲品、餐後適度運動、規律睡眠（生長激素於深層睡眠分泌最旺盛）等生活實踐。"}], "slides": [{"title": "4-2 內分泌系統與血糖恆定調節", "subtitle": "國中自然科學第一冊｜科技輔助自主學習四學模式", "bullets": ["單元核心：六大內分泌腺體 × 激素特性 × 血糖恆定調節", "四學流程：學生自學 → 組內共學 → 組間互學 → 教師導學", "數位工具：五時段血糖實驗室、4 關路徑排序、8 格腺體填圖錯題看板"], "callout": "⚡ 任務啟動：荷爾蒙特攻隊出動，解開人體化學信使的秘密！"}, {"title": "今日學習目標與自學定標", "subtitle": "先預測、再探究、用數據與錯題看板檢核觀念", "bullets": ["區分無導管的「內分泌腺」與有導管的「外分泌腺」", "熟記六大內分泌腺體位置、激素功能與失調病症", "能繪製並解釋胰島素、升糖素與腎上腺素對血糖的拮抗調節"], "callout": "📝 請在學習單 MISSION 01 寫下你對神經 vs. 內分泌的初步比對！"}, {"title": "內分泌腺 vs. 外分泌腺", "subtitle": "關鍵差別就在於「有沒有導管」與「運輸途徑」", "bullets": ["內分泌腺（無導管）：分泌「激素（荷爾蒙）」直接進入微血管，由血液循環運至目標器官", "外分泌腺（有導管）：如唾腺、汗腺、淚腺、胃腺，分泌物經專屬導管排出體外或消化腔", "特別雙棲明星——胰臟：外分泌「胰液」（經導管消化）＋ 內分泌「胰島素／升糖素」（入血調血糖）"], "callout": "⚠️ 必考陷阱：激素只需「微量」即有顯著效果，過多過少都會生病！"}, {"title": "人體六大內分泌腺體全圖總覽", "subtitle": "從頭部到骨盆腔的六大化學指揮站", "bullets": ["① 腦垂腺（大腦下方）：內分泌總指揮官，分泌生長激素並調控其他腺體", "② 甲狀腺（氣管兩側）：分泌甲狀腺素，促進細胞代謝與幼年發育", "③ 副甲狀腺（甲狀腺背面 4 顆）：調節血液中「鈣」濃度（缺鈣易抽筋）", "④ 腎上腺・⑤ 胰島・⑥ 性腺（卵巢／睪丸）：分別掌管緊急應變、血糖恆定與第二性徵"], "callout": "🩻 等等要用 8 格互動填圖測驗看看哪個腺體全班最容易搞混！"}, {"title": "總指揮官「腦垂腺」與「甲狀腺／副甲狀腺」", "subtitle": "生長、代謝與血鈣平衡的精密調控", "bullets": ["腦垂腺生長激素：幼年過多→巨人症；過少→侏儒症（智力正常）", "甲狀腺素：過多→甲狀腺亢進（心跳快、易緊張、食慾佳卻消瘦、眼球凸）；幼年過少→呆小症", "副甲狀腺素：專門調節血鈣濃度，分泌過少導致血鈣過低、肌肉抽搐痙攣"], "callout": "🧠 記憶口訣：腦垂管生長總指揮、甲狀管代謝、副甲專管「鈣」！"}, {"title": "緊急爆發之王「腎上腺」與青春期「性腺」", "subtitle": "戰或逃的瞬間爆發 × 男女第二性徵發育", "bullets": ["腎上腺素（緊急應變）：緊張、害怕或劇烈運動時大量分泌，使心跳加速、血壓上升、肝糖分解使血糖飆升", "同時抑制腸胃蠕動，把血液集中供應給骨骼肌與心臟，創造「火場扛冰箱」爆發力", "性腺（卵巢／睪丸）：分別分泌雌性激素與雄性激素，促使第二性徵表現並產生卵／精子"], "callout": "🔥 思考：為什麼上台報告前太緊張會「心跳加速、口乾舌燥、吃不下飯」？"}, {"title": "血糖恆定的雙人舞：胰島素 vs. 升糖素", "subtitle": "一降一升的精密拮抗，守住血糖黃金區間", "bullets": ["飯後血糖過高 → 胰島分泌【胰島素】→ 促進細胞吸收利用葡萄糖、肝臟合成肝糖 → 血糖下降", "飢餓／運動血糖過低 → 胰島分泌【升糖素】→ 促進肝臟分解肝糖為葡萄糖釋入血液 → 血糖回升", "緊急時刻 → 腎上腺素亦會協助分解肝糖使血糖快速升高"], "callout": "🎯 鐵律必背：人體「唯一」降血糖激素＝胰島素；升血糖＝升糖素＋腎上腺素！"}, {"title": "組內共學：五時段血糖波動數據登錄", "subtitle": "掃碼進入互動實驗室，比較不同飲食與運動的血糖曲線", "bullets": ["輸入小組 5 個時段血糖數據（空腹、餐後 30/60/120/180 分鐘）", "觀察「高糖手搖飲組」vs.「均衡飲食組」的血糖標準差 SD 與回穩速度", "點選「☁️ 上傳五次數據」，大螢幕即時比較全班各組曲線"], "callout": "📊 數據證據：高糖飲品會造成血糖「雲霄飛車式」劇烈震盪！"}, {"title": "組間互學一：4 關激素調節路徑排序遊戲", "subtitle": "逐格即時批改，檢核是否真正弄懂調節先後順序", "bullets": ["Q1 飯後降血糖路徑（胰島素）｜Q2 飢餓升血糖路徑（升糖素）", "Q3 緊急遇險爆發路徑（腎上腺素）｜Q4 青春期長高（避開「導管」陷阱卡！）", "大螢幕即時檢視全班四關首次答對率，針對低答對率關卡跨組解說"], "callout": "🎮 切換至「🧠 科學路徑排序遊戲」，看看誰能 4 關一次全對！"}, {"title": "組間互學二：8 格內分泌腺體填圖與錯題人數診斷", "subtitle": "即時找出全班最常混淆的腺體與名詞！", "bullets": ["在解剖圖中標示 ①腦垂腺 ②甲狀腺 ③副甲狀腺 ④腎上腺 ⑤胰島 ⑥性腺 ⑦內分泌腺 ⑧外分泌腺", "完成批改送出後，看板立即依「錯題人數由多到少」排序顯示紅字警報", "由全對同學上台分享區分技巧，共同把高錯題歸零！"], "callout": "🩻 切換至「🩻 8 格圖解填圖測驗」，挑戰全班零錯題！"}, {"title": "終極統整：神經系統 vs. 內分泌系統", "subtitle": "動物體協調作用的雙引擎完美合作", "bullets": ["傳遞媒介：神經＝神經元電訊號；內分泌＝血液運輸化學激素", "作用速度：神經＝極快（毫秒級）；內分泌＝較慢（數秒至數小時）", "持續時間與範圍：神經＝短暫、局部精準；內分泌＝持久、全身廣泛"], "callout": "🚗 生活應用：看見紅燈瞬間踩煞車（神經）；事後仍心驚膽戰心跳加速（腎上腺素）！"}, {"title": "健康素養遷移與課後議課", "subtitle": "守護荷爾蒙平衡，從今天少喝一杯含糖飲料開始", "bullets": ["糖尿病警示：胰島素分泌不足或失效 → 血糖過高隨尿排出（多吃、多喝、多尿）", "青少年的黃金保養：減糖飲食、規律運動、23:00 前熟睡（利於生長激素分泌）", "請完成學習單 MISSION 04 自評，觀課師長請掃碼填寫線上議課建議表！"], "callout": "🌟 感謝全班積極探究與各位師長蒞臨指導！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, accuracy:Math.round((cc/4)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+</body>
+</html>
